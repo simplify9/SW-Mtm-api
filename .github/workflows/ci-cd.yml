@@ -45,8 +45,10 @@ jobs:
       container-registry: 'ghcr.io'
       image-name: 'simplify9/mtm'
 
-      # 2) Deploy to playground via Gateway API
-      deploy: true
+      # 2) No deploy: the playground installation is retired, and the chart now requires a
+      # global.token.key that this repository no longer provides. The image and chart are still
+      # published. Set this back to true (with a TOKEN_KEY secret) to deploy again.
+      deploy: false
       # 3) Pull the chart from GHCR OCI (where we just published it)
       deploy-chart-source: 'github-oci'
       deploy-namespace: 'playground'
@@ -86,9 +88,6 @@ jobs:
       # above). The org PAT used here before expired (HTTP 401).
       github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      # App configuration passed to helm --set-string during deploy (masked).
-      # TOKEN_KEY signs every token this deployment issues. The chart has no default any more,
-      # so the deploy fails until the secret exists: a random string unique to this deployment
-      # (openssl rand -base64 48). Changing it signs out everyone holding an older token.
-      helm-set-secret-values: 'db=${{ secrets.DBCS }},global.token.key=${{ secrets.TOKEN_KEY }}'
+      # App configuration passed to helm --set-string during deploy (masked)
+      helm-set-secret-values: 'db=${{ secrets.DBCS }}'
       dependabot-alerts-token: ${{ secrets.DEPENDABOT_ALERTS_TOKEN }}
