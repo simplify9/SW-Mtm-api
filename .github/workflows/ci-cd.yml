@@ -86,6 +86,9 @@ jobs:
       # above). The org PAT used here before expired (HTTP 401).
       github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      # App configuration passed to helm --set-string during deploy (masked)
-      helm-set-secret-values: 'db=${{ secrets.DBCS }}'
+      # App configuration passed to helm --set-string during deploy (masked).
+      # TOKEN_KEY signs every token this deployment issues. The chart has no default any more,
+      # so the deploy fails until the secret exists: a random string unique to this deployment
+      # (openssl rand -base64 48). Changing it signs out everyone holding an older token.
+      helm-set-secret-values: 'db=${{ secrets.DBCS }},global.token.key=${{ secrets.TOKEN_KEY }}'
       dependabot-alerts-token: ${{ secrets.DEPENDABOT_ALERTS_TOKEN }}
